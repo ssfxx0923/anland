@@ -1140,6 +1140,10 @@ static void on_exit_fallback(void *userdata)
     struct consumer_state *s = userdata;
     LOGI("exit fallback triggered");
 
+    /* on_fallback() detaches audio while the producer is absent.  Restore the
+     * live display context before any optional JNI work can return early. */
+    audio_set_ctx(s->audio, s->ctx);
+
     /* Producer (re)connected. Mode 2 promotes the whole tree right here;
      * mode 1 only discovers the namespace anchor now -- the per-pid boosts
      * happen when the event thread drains KWin's producer-identity and
